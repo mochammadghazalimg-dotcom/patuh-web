@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PATUH — Presensi & Disiplin ASN Cabdin Wil IV</title>
+  <link rel="icon" type="image/png" href="./32%2032.png" />
+  <link rel="apple-touch-icon" href="./180%20180.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
@@ -26,17 +28,16 @@
   <header class="sticky top-0 z-30 glass border-b border-slate-700/50">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center font-bold text-emerald-300">P</div>
+        <img src="./180%20180.png" alt="Logo PATUH" class="w-9 h-9 rounded-full object-contain bg-white/95 p-0.5 border border-sky-400/40" />
         <div>
           <h1 class="font-bold text-base leading-tight tracking-wide">PATUH</h1>
-          <p class="text-[11px] text-slate-400">Cabang Dinas Wilayah IV</p>
+          <p class="text-[11px] text-slate-400">Dasbor Rekap Presensi • Cabdis Wil IV</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
         <button id="btnNavHome" onclick="showView('public')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 transition">Dasbor</button>
-        <button id="btnNavLogin" onclick="openLoginModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 transition">Login</button>
-        <button id="btnNavLogout" onclick="logout()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/80 hover:bg-rose-500 transition">Keluar</button>
+        <button id="btnNavLogin" onclick="openLoginModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow">LOGIN SEKOLAH</button>
       </div>
     </div>
   </header>
