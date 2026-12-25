@@ -163,14 +163,11 @@
         <h3 class="font-bold text-lg">Login PATUH</h3>
         <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
-      <div class="flex gap-2 text-xs">
-        <button id="tabSekolah" onclick="setLoginMode('sekolah')" class="flex-1 py-2 rounded-lg bg-emerald-600 font-semibold">Sekolah (NPSN)</button>
-        <button id="tabAdmin" onclick="setLoginMode('admin')" class="flex-1 py-2 rounded-lg bg-slate-800 font-semibold text-slate-300">Admin Cabdis</button>
-      </div>
+      <p class="text-xs text-slate-400">Sekolah dan Superadmin Cabdis masuk dari sini.</p>
       <div class="space-y-3">
         <div>
-          <label id="lblLoginId" class="block text-xs text-slate-300 mb-1">NPSN Sekolah</label>
-          <input id="inpLoginId" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none focus:border-emerald-400" placeholder="Masukkan NPSN" />
+          <label id="lblLoginId" class="block text-xs text-slate-300 mb-1">ID Pengguna</label>
+          <input id="inpLoginId" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none focus:border-amber-400" placeholder="NPSN sekolah / username Cabdis" />
         </div>
         <div>
           <label class="block text-xs text-slate-300 mb-1">PIN / Password</label>
@@ -289,19 +286,16 @@
       const errEl = document.getElementById('lblLoginError');
       errEl.classList.add('hidden');
 
-      if (loginMode === 'admin') {
-        const ok = cfg.ADMIN_USERS.find(u => u.username === id && u.pin === pin);
-        if (!ok) {
-          errEl.textContent = 'Username atau PIN admin salah!';
-          errEl.classList.remove('hidden');
-          return;
-        }
+      const isAdmin = cfg.ADMIN_USERS.find(u => u.username === id && u.pin === pin);
+      if (isAdmin) {
         closeLoginModal();
         document.getElementById('btnNavLogin').classList.add('hidden');
         document.getElementById('btnNavLogout').classList.remove('hidden');
         showView('admin');
         loadAdminSekolah();
-      } else {
+        return;
+      }
+      {
         const { data, error } = await sb
           .from('sekolah')
           .select('*')
