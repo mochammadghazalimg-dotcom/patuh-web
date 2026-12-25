@@ -348,32 +348,6 @@
           </div>`;
       }).join('');
 
-      const elAsn = document.getElementById('listTopAsn');
-      elAsn.innerHTML = (d.topAsn || []).length
-        ? d.topAsn.map((p, i) => `
-          <div class="flex items-center justify-between bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2">
-            <div>
-              <span class="font-bold text-emerald-300 mr-2">#${i + 1}</span>
-              <span class="font-semibold text-white">${p.nama}</span>
-              <p class="text-[11px] text-slate-400">${p.sekolah}</p>
-            </div>
-            <span class="text-xs font-bold text-emerald-400">${p.hadir} H</span>
-          </div>`).join('')
-        : '<p class="text-slate-400 text-xs">Belum ada data ASN.</p>';
-
-      const elSek = document.getElementById('listTopSekolah');
-      elSek.innerHTML = (d.topSekolah || []).length
-        ? d.topSekolah.map((s, i) => `
-          <div class="flex items-center justify-between bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2">
-            <div>
-              <span class="font-bold text-sky-300 mr-2">#${i + 1}</span>
-              <span class="font-semibold text-white">${s.sekolah}</span>
-              <p class="text-[11px] text-slate-400">${s.jumlahAsn} ASN</p>
-            </div>
-            <span class="text-xs font-bold text-sky-400">${s.persen}%</span>
-          </div>`).join('')
-        : '<p class="text-slate-400 text-xs">Belum ada data sekolah.</p>';
-
       const renderMiniList = (elId, arr, key, satuan, warna) => {
         const el = document.getElementById(elId);
         if (!el) return;
