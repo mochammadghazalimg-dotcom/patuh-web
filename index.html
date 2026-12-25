@@ -56,39 +56,61 @@
         </div>
       </div>
 
-      <!-- KARTU STATISTIK -->
+      <!-- KARTU STATISTIK (4 Status Utama) -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Total Sekolah</p>
-          <p id="statSekolah" class="text-2xl font-bold mt-1 text-white">0</p>
+          <p class="text-xs text-slate-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Hadir</p>
+          <p id="statHadir" class="text-2xl font-bold mt-1 text-white">0</p>
+          <p id="subHadir" class="text-[11px] text-slate-400 mt-0.5">dari 0 ASN</p>
         </div>
         <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Total ASN Tercatat</p>
-          <p id="statAsn" class="text-2xl font-bold mt-1 text-emerald-300">0</p>
+          <p class="text-xs text-slate-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Terlambat</p>
+          <p id="statTelat" class="text-2xl font-bold mt-1 text-amber-300">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">total menit</p>
         </div>
         <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Total Hadir (Rekap)</p>
-          <p id="statHadir" class="text-2xl font-bold mt-1 text-sky-300">0</p>
+          <p class="text-xs text-slate-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span> Cepat Pulang</p>
+          <p id="statCp" class="text-2xl font-bold mt-1 text-orange-300">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">total menit</p>
         </div>
         <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Tanpa Keterangan</p>
+          <p class="text-xs text-slate-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Tanpa Keterangan</p>
           <p id="statTk" class="text-2xl font-bold mt-1 text-rose-300">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">perlu dicek</p>
+        </div>
+      </div>
+
+      <!-- GRAFIK STATUS & KOTAK ASN TELADAN -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="md:col-span-2 glass rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-base text-white">Kehadiran menurut status</h3>
+          <div id="chartStatus" class="space-y-2.5 text-xs">
+            <p class="text-slate-400">Belum ada data. Silakan lakukan sinkronisasi.</p>
+          </div>
+        </div>
+        <div class="glass rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-base text-white">ASN Teladan</h3>
+            <p class="text-xs text-slate-400">Hadir tepat waktu &amp; tidak cepat pulang</p>
+            <p id="statTeladan" class="text-3xl font-extrabold text-emerald-300 mt-3">0 ASN</p>
+            <p class="text-xs text-slate-400">memenuhi kriteria pada periode ini</p>
+          </div>
+          <div class="space-y-2">
+            <a href="#secTopList" class="block w-full text-center py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">Lihat Top 5 ASN Teladan</a>
+            <a href="#secTopList" class="block w-full text-center py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">Lihat 5 Sekolah Terbaik</a>
+          </div>
         </div>
       </div>
 
       <!-- TOP 5 & PERINGKAT SEKOLAH -->
-      <div class="grid md:grid-cols-2 gap-6">
+      <div id="secTopList" class="grid md:grid-cols-2 gap-6">
         <div class="glass rounded-2xl p-5">
           <h3 class="font-bold text-base mb-3 text-emerald-300">Top 5 ASN Teladan</h3>
-          <div id="listTopAsn" class="space-y-2 text-sm text-slate-300">
-            <p class="text-slate-400 text-xs">Belum ada data. Silakan lakukan sinkronisasi dari akun Admin.</p>
-          </div>
+          <div id="listTopAsn" class="space-y-2 text-sm text-slate-300"></div>
         </div>
         <div class="glass rounded-2xl p-5">
           <h3 class="font-bold text-base mb-3 text-sky-300">Top 5 Sekolah Terbaik</h3>
-          <div id="listTopSekolah" class="space-y-2 text-sm text-slate-300">
-            <p class="text-slate-400 text-xs">Belum ada data. Silakan lakukan sinkronisasi dari akun Admin.</p>
-          </div>
+          <div id="listTopSekolah" class="space-y-2 text-sm text-slate-300"></div>
         </div>
       </div>
     </section>
@@ -247,10 +269,33 @@
       if (error || !data) return;
       const d = data.data_json;
       document.getElementById('lblLastSync').textContent = new Date(data.updated_at).toLocaleString('id-ID');
-      document.getElementById('statSekolah').textContent = d.totalSekolah || 0;
-      document.getElementById('statAsn').textContent = d.totalAsn || 0;
-      document.getElementById('statHadir').textContent = d.totalHadir || 0;
-      document.getElementById('statTk').textContent = d.totalTk || 0;
+      document.getElementById('statHadir').textContent = (d.totalHadir || 0).toLocaleString('id-ID');
+      document.getElementById('subHadir').textContent = `${d.totalSekolah || 0} sekolah • ${d.totalAsn || 0} ASN`;
+      document.getElementById('statTelat').textContent = (d.totalTerlambatMin || 0).toLocaleString('id-ID');
+      document.getElementById('statCp').textContent = (d.totalCpMin || 0).toLocaleString('id-ID');
+      document.getElementById('statTk').textContent = (d.totalTk || 0).toLocaleString('id-ID');
+      document.getElementById('statTeladan').textContent = `${(d.jumlahTeladan || 0).toLocaleString('id-ID')} ASN`;
+
+      const statusRows = [
+        { label: 'Hadir', val: d.totalHadir || 0, color: 'bg-emerald-400' },
+        { label: 'Cuti', val: d.totalCuti || 0, color: 'bg-sky-400' },
+        { label: 'Tanpa keterangan', val: d.totalTk || 0, color: 'bg-rose-400' },
+        { label: 'Dinas luar', val: d.totalDl || 0, color: 'bg-cyan-400' },
+        { label: 'Sakit', val: d.totalSakit || 0, color: 'bg-purple-400' },
+        { label: 'Izin', val: d.totalIzin || 0, color: 'bg-yellow-300' }
+      ];
+      const maxVal = Math.max(1, ...statusRows.map(r => r.val));
+      document.getElementById('chartStatus').innerHTML = statusRows.map(r => {
+        const w = Math.max(2, Math.round((r.val / maxVal) * 100));
+        return `
+          <div class="flex items-center gap-3">
+            <span class="w-32 text-slate-300 shrink-0">${r.label}</span>
+            <div class="flex-1 h-4 bg-slate-900/70 rounded-full overflow-hidden">
+              <div class="h-full ${r.color} rounded-full" style="width:${w}%"></div>
+            </div>
+            <span class="w-16 text-right font-bold text-white shrink-0">${r.val.toLocaleString('id-ID')}</span>
+          </div>`;
+      }).join('');
 
       const elAsn = document.getElementById('listTopAsn');
       elAsn.innerHTML = (d.topAsn || []).length
