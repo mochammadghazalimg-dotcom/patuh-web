@@ -37,6 +37,7 @@
 
       <div class="flex items-center gap-2">
         <button id="btnNavHome" onclick="showView('public')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 transition">Dasbor</button>
+        <button id="btnNavPanel" onclick="kembaliKePanel()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">Panel Akun</button>
         <button id="btnNavLogin" onclick="openLoginModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow">LOGIN SEKOLAH</button>
         <button id="btnNavLogout" onclick="logout()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/80 hover:bg-rose-500 transition">Keluar</button>
       </div>
@@ -255,6 +256,12 @@
     const cfg = window.PATUH_CONFIG;
     const sb = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
     let loginMode = 'sekolah';
+    let activeRole = null;
+
+    function kembaliKePanel() {
+      if (activeRole === 'admin') showView('admin');
+      else if (activeRole === 'sekolah') showView('sekolah');
+    }
 
     // --- NAVIGASI VIEW ---
     function showView(view) {
@@ -369,8 +376,10 @@
 
       const isAdmin = cfg.ADMIN_USERS.find(u => u.username === id && u.pin === pin);
       if (isAdmin) {
+        activeRole = 'admin';
         closeLoginModal();
         document.getElementById('btnNavLogin').classList.add('hidden');
+        document.getElementById('btnNavPanel').classList.remove('hidden');
         document.getElementById('btnNavLogout').classList.remove('hidden');
         showView('admin');
         loadAdminSekolah();
@@ -389,8 +398,10 @@
         errEl.classList.remove('hidden');
         return;
       }
+      activeRole = 'sekolah';
       closeLoginModal();
       document.getElementById('btnNavLogin').classList.add('hidden');
+      document.getElementById('btnNavPanel').classList.remove('hidden');
       document.getElementById('btnNavLogout').classList.remove('hidden');
       document.getElementById('lblNamaSekolah').textContent = data.nama_sekolah;
       document.getElementById('lblNpsnSekolah').textContent = 'NPSN: ' + data.npsn;
@@ -399,7 +410,9 @@
     }
 
     function logout() {
+      activeRole = null;
       document.getElementById('btnNavLogin').classList.remove('hidden');
+      document.getElementById('btnNavPanel').classList.add('hidden');
       document.getElementById('btnNavLogout').classList.add('hidden');
       showView('public');
     }
