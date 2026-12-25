@@ -530,13 +530,17 @@
 
         const mapSek = {};
         rekap.forEach(r => {
-          if (!mapSek[r.sekolah]) mapSek[r.sekolah] = { sekolah: r.sekolah, jumlahAsn: 0, totalHadir: 0, totalHk: 0, totalTk: 0, totalTelat: 0, totalCp: 0 };
-          mapSek[r.sekolah].jumlahAsn += 1;
-          mapSek[r.sekolah].totalHadir += (Number(r.hadir) || 0);
-          mapSek[r.sekolah].totalHk += (Number(r.hariKerja) || 0);
-          mapSek[r.sekolah].totalTk += (Number(r.tanpaKet) || 0);
-          mapSek[r.sekolah].totalTelat += (Number(r.terlambatMin) || 0);
-          mapSek[r.sekolah].totalCp += (Number(r.cepatPulangMin) || 0);
+          const namaSek = String(r.sekolah || '').trim();
+          // Abaikan baris kantor Cabang Dinas dari peringkat sekolah
+          if (!namaSek || namaSek.toLowerCase().includes('cabang dinas')) return;
+
+          if (!mapSek[namaSek]) mapSek[namaSek] = { sekolah: namaSek, jumlahAsn: 0, totalHadir: 0, totalHk: 0, totalTk: 0, totalTelat: 0, totalCp: 0 };
+          mapSek[namaSek].jumlahAsn += 1;
+          mapSek[namaSek].totalHadir += (Number(r.hadir) || 0);
+          mapSek[namaSek].totalHk += (Number(r.hariKerja) || 0);
+          mapSek[namaSek].totalTk += (Number(r.tanpaKet) || 0);
+          mapSek[namaSek].totalTelat += (Number(r.terlambatMin) || 0);
+          mapSek[namaSek].totalCp += (Number(r.cepatPulangMin) || 0);
         });
         const listSek = Object.values(mapSek).map(s => ({
           sekolah: s.sekolah,
@@ -552,27 +556,29 @@
         const topTelatSekolah = [...listSek].sort((a, b) => b.avgTelat - a.avgTelat).slice(0, 5);
         const topCpSekolah = [...listSek].sort((a, b) => b.avgCp - a.avgCp).slice(0, 5);
 
+        const dataRingkasan = json.ringkasan || {
+          totalSekolah: (json.sekolah || []).length,
+          totalAsn: rekap.length,
+          jumlahTeladan: asnTeladanList.length,
+          totalHadir,
+          totalTerlambatMin,
+          totalCpMin,
+          totalTk,
+          totalIzin,
+          totalCuti,
+          totalSakit,
+          totalDl,
+          topAsn,
+          topSekolah,
+          topTkSekolah,
+          topTelatSekolah,
+          topCpSekolah
+        };
+
         const { error: errPub } = await sb.from('ringkasan_publik').upsert({
           id: 'dashboard_aktif',
-          data_json: {
-            totalSekolah: (json.sekolah || []).length,
-            totalAsn: rekap.length,
-            jumlahTeladan: asnTeladanList.length,
-            totalHadir,
-            totalTerlambatMin,
-            totalCpMin,
-            totalTk,
-            totalIzin,
-            totalCuti,
-            totalSakit,
-            totalDl,
-            topAsn,
-            topSekolah,
-            topTkSekolah,
-            topTelatSekolah,
-            topCpSekolah
-          },
-          updated_at: new Date().toISOString()
+          data_json: dataRingkasan,
+          updated_at: json.updatedAt || new Date().toISOString()
         });
         if (errPub) throw new Error('Gagal simpan ringkasan publik: ' + errPub.message);
 
