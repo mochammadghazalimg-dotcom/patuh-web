@@ -98,21 +98,31 @@
             <p class="text-xs text-slate-400">memenuhi kriteria pada periode ini</p>
           </div>
           <div class="space-y-2">
-            <a href="#secTopList" class="block w-full text-center py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">Lihat Top 5 ASN Teladan</a>
-            <a href="#secTopList" class="block w-full text-center py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">Lihat 5 Sekolah Terbaik</a>
+            <button onclick="openTeladanModal('top5')" class="block w-full text-center py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">Lihat Top 5 ASN Teladan</button>
+            <button onclick="openTeladanModal('semua')" class="block w-full text-center py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">Lihat Daftar ASN Memenuhi Kriteria</button>
           </div>
         </div>
       </div>
 
-      <!-- TOP 5 & PERINGKAT SEKOLAH -->
-      <div id="secTopList" class="grid md:grid-cols-2 gap-6">
-        <div class="glass rounded-2xl p-5">
-          <h3 class="font-bold text-base mb-3 text-emerald-300">Top 5 ASN Teladan</h3>
-          <div id="listTopAsn" class="space-y-2 text-sm text-slate-300"></div>
+      <!-- PERINGKAT KEDISIPLINAN TERBAIK (5 Sekolah) -->
+      <div id="secTopList" class="space-y-3">
+        <div>
+          <h3 class="font-bold text-base text-emerald-300">Peringkat Kedisiplinan Terbaik</h3>
+          <p class="text-xs text-slate-400">5 sekolah dengan rata-rata pelanggaran terendah per ASN.</p>
         </div>
-        <div class="glass rounded-2xl p-5">
-          <h3 class="font-bold text-base mb-3 text-sky-300">Top 5 Sekolah Terbaik</h3>
-          <div id="listTopSekolah" class="space-y-2 text-sm text-slate-300"></div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <p class="text-xs font-bold text-emerald-300">Tanpa Ket. Terendah</p>
+            <div id="listBestTkSekolah" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <p class="text-xs font-bold text-sky-300">Keterlambatan Terendah</p>
+            <div id="listBestTelatSekolah" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="glass rounded-2xl p-4 space-y-2">
+            <p class="text-xs font-bold text-cyan-300">Pulang Cepat Terendah</p>
+            <div id="listBestCpSekolah" class="space-y-1.5 text-xs"></div>
+          </div>
         </div>
       </div>
 
@@ -252,6 +262,17 @@
     </div>
   </div>
 
+  <!-- MODAL TOP 5 & DAFTAR ASN TELADAN -->
+  <div id="modalTeladan" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="glass rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="judulModalTeladan" class="font-bold text-lg text-amber-300">Top 5 ASN Teladan</h3>
+        <button onclick="document.getElementById('modalTeladan').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div id="isiModalTeladan" class="overflow-y-auto space-y-2 text-xs pr-1"></div>
+    </div>
+  </div>
+  
   <script>
     const cfg = window.PATUH_CONFIG;
     const sb = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
@@ -365,6 +386,10 @@
       renderMiniList('listTkSekolah', d.topTkSekolah, 'avgTk', 'Hari/ASN', 'text-rose-300');
       renderMiniList('listTelatSekolah', d.topTelatSekolah, 'avgTelat', 'Mnt/ASN', 'text-amber-300');
       renderMiniList('listCpSekolah', d.topCpSekolah, 'avgCp', 'Mnt/ASN', 'text-orange-300');
+      window._pubData = d;
+      renderMiniList('listBestTkSekolah', d.bestTkSekolah, 'avgTk', 'Hari/ASN', 'text-emerald-300');
+      renderMiniList('listBestTelatSekolah', d.bestTelatSekolah, 'avgTelat', 'Mnt/ASN', 'text-sky-300');
+      renderMiniList('listBestCpSekolah', d.bestCpSekolah, 'avgCp', 'Mnt/ASN', 'text-cyan-300');
     }
 
     // --- LOGIN ---
@@ -598,7 +623,25 @@
         btn.textContent = 'Mulai Sinkron';
       }
     }
-
+    function openTeladanModal(mode) {
+      const d = window._pubData || {};
+      const list = mode === 'top5' ? (d.topAsn || []) : (d.daftarTeladan || d.topAsn || []);
+      document.getElementById('judulModalTeladan').textContent = mode === 'top5' ? 'Top 5 ASN Teladan' : 'Daftar ASN Memenuhi Kriteria';
+      document.getElementById('isiModalTeladan').innerHTML = list.map((p, i) => `
+        <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2">
+          <div>
+            <span class="font-bold text-amber-300 mr-2">#${i + 1}</span>
+            <span class="font-semibold text-white">${p.nama}</span>
+            <p class="text-[11px] text-slate-400">${p.sekolah}</p>
+          </div>
+          <div class="text-right text-[11px] text-slate-300 shrink-0">
+            <span class="text-emerald-300 font-bold">${p.hadir} H</span> •
+            TK: ${p.tk || 0} • C/S/I: ${p.csi || 0} •
+            Telat: ${p.telat || 0}m • CP: ${p.cp || 0}m
+          </div>
+        </div>`).join('') || '<p class="text-slate-400">Belum ada data.</p>';
+      document.getElementById('modalTeladan').classList.remove('hidden');
+    }
     // Muat data awal saat halaman dibuka
     loadDashboardPublik();
   </script>
