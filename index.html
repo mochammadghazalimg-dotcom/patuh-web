@@ -645,6 +645,173 @@
       }
     }
     
+    // --- TOP 5 ASN TELADAN (HALAMAN PENUH) & SERTIFIKAT ---
+    function openTeladanModal(mode) {
+      const d = window._pubData || {};
+
+      // Mode 'top5' -> Buka halaman penuh 5 kartu sejajar seperti PDF
+      if (mode === 'top5') {
+        const listTop5 = d.topAsn || [];
+        const now = new Date();
+        const bulanNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        document.getElementById('lblPeriodeTeladan').textContent = `${bulanNames[now.getMonth()]} ${now.getFullYear()}`;
+
+        document.getElementById('gridTop5Teladan').innerHTML = listTop5.map((p, i) => {
+          const encoded = encodeURIComponent(JSON.stringify(p));
+          return `
+            <div onclick="tampilkanKartuASN('${encoded}')" class="glass relative overflow-hidden rounded-2xl p-5 flex flex-col items-center text-center border border-slate-600/50 hover:border-amber-400 cursor-pointer transition group">
+              <div class="absolute top-0 right-0 bg-amber-400 text-slate-950 font-black text-[10px] px-3 py-1 rounded-bl-xl tracking-wide">
+                #${i + 1} TELADAN
+              </div>
+              <div class="w-16 h-16 rounded-full bg-amber-400 flex items-center justify-center text-slate-950 text-3xl font-black mt-5 mb-4 shadow-lg">
+                &#10003;
+              </div>
+              <h4 class="font-bold text-sm text-white line-clamp-1 w-full" title="${p.nama}">${p.nama}</h4>
+              <p class="text-[11px] text-slate-300 mt-0.5 mb-3 line-clamp-1 w-full">${p.sekolah || '-'}</p>
+              <div class="w-full border-t border-slate-700/70 pt-3 mb-4 space-y-1 text-xs">
+                <p class="text-emerald-300 font-bold">Hadir ${p.hadir || 0} &bull; Alpa ${p.tk || 0}</p>
+                <p class="text-slate-300 text-[11px]">Terlambat ${p.telat || 0} menit</p>
+                <p class="text-slate-300 text-[11px]">Cepat pulang ${p.cp || 0} menit</p>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); tampilkanKartuASN('${encoded}')" class="w-full py-2 rounded-xl bg-cyan-500 group-hover:bg-cyan-400 text-slate-950 font-bold text-xs transition mt-auto">
+                Download Kartu
+              </button>
+            </div>`;
+        }).join('') || '<p class="col-span-5 text-center text-slate-400 py-6">Belum ada data ASN Teladan.</p>';
+
+        showView('top5');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Mode 'semua' -> Tetap pakai modal daftar lengkap
+      const list = d.daftarTeladan || d.topAsn || [];
+      document.getElementById('judulModalTeladan').textContent = 'Daftar ASN Memenuhi Kriteria';
+      document.getElementById('isiModalTeladan').innerHTML = list.map((p, i) => `
+        <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2">
+          <div>
+            <span class="font-bold text-amber-300 mr-2">#${i + 1}</span>
+            <span class="font-semibold text-white">${p.nama}</span>
+            <p class="text-[11px] text-slate-400">${p.sekolah}</p>
+          </div>
+          <div class="text-right text-[11px] text-slate-300 shrink-0">
+            <span class="text-emerald-300 font-bold">${p.hadir} H</span> •
+            TK: ${p.tk || 0} • C/S/I: ${p.csi || 0} •
+            Telat: ${p.telat || 0}m • CP: ${p.cp || 0}m
+          </div>
+        </div>`).join('') || '<p class="text-slate-400">Belum ada data.</p>';
+      document.getElementById('modalTeladan').classList.remove('hidden');
+    }
+
+    // --- TAMPILKAN SERTIFIKAT / PIAGAM ---
+    function tampilkanKartuASN(asnJsonEncoded) {
+      const asn = JSON.parse(decodeURIComponent(asnJsonEncoded));
+      const now = new Date();
+      const bulanNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const namaBulan = bulanNames[now.getMonth()];
+      const tahun = now.getFullYear();
+      const periodeTeks = `${namaBulan} ${tahun}`;
+      const lastDay = new Date(tahun, now.getMonth() + 1, 0).getDate();
+      const ttdTanggal = `Wajo, ${lastDay} ${namaBulan} ${tahun}`;
+      const logoSulsel = "https://i.imgur.com/N8da60H.png";
+      window._namaSertifikatAktif = asn.nama || 'ASN';
+
+      document.getElementById('isiSertifikat').innerHTML = `
+        <div id="kartuSertifikatASN" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%); padding: 32px; border-radius: 24px; color: white; position: relative; overflow: hidden; border: 2px solid #fbbf24; width: 800px; max-width: 100%; margin: 0 auto; text-align: left; font-family: Arial, sans-serif; box-sizing: border-box;">
+          <table style="width: 100%; margin-bottom: 20px; border-bottom: 1px solid rgba(251, 191, 36, 0.3); padding-bottom: 15px;">
+            <tr>
+              <td style="width: 60px; padding-right: 15px;">
+                <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.1); border-radius: 12px; border: 1px solid rgba(251, 191, 36, 0.4); text-align: center; line-height: 56px;">
+                  <img src="${logoSulsel}" alt="Logo Sulsel" crossorigin="anonymous" style="max-height: 44px; display: inline-block; vertical-align: middle;" />
+                </div>
+              </td>
+              <td>
+                <h4 style="color: #fbbf24; font-weight: 900; font-size: 16px; text-transform: uppercase; margin: 0;">CABANG DINAS PENDIDIKAN WIL. IV</h4>
+                <p style="color: #cbd5e1; font-weight: 500; font-size: 12px; margin: 4px 0 0 0;">Absensi Satuan Pendidikan Cabang Dinas Pendidikan Wil. IV</p>
+              </td>
+            </tr>
+          </table>
+
+          <div style="text-align: center; margin: 10px 0;">
+            <span style="display: inline-block; background: linear-gradient(to right, #f59e0b, #facc15, #f59e0b); color: #020617; font-weight: 900; font-size: 12px; text-transform: uppercase; padding: 6px 20px; border-radius: 50px; border: 1px solid #fcd34d;">
+              &#9733; ASN TELADAN PRESENSI
+            </span>
+            <p style="color: #fde047; font-weight: 600; font-size: 12px; margin: 10px 0 0 0;">Periode Penilaian: ${periodeTeks}</p>
+          </div>
+
+          <div style="text-align: center; margin: 20px 0;">
+            <h3 style="font-size: 24px; font-weight: 900; color: #ffffff; margin: 0;">${asn.nama || 'ASN'}</h3>
+            <p style="font-size: 14px; color: #fde047; font-family: monospace; margin: 5px 0;">NIP: ${asn.nip || '-'}</p>
+            <div style="margin-top: 10px;">
+              <span style="display: inline-block; font-size: 12px; color: #e2e8f0; font-weight: 600; background: rgba(30, 58, 138, 0.6); padding: 6px 16px; border-radius: 12px; border: 1px solid rgba(29, 78, 216, 0.5);">
+                &#127979; ${asn.sekolah || 'Instansi'}
+              </span>
+            </div>
+          </div>
+
+          <table style="width: 70%; margin: 20px auto; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 16px; text-align: center; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 15px; border-right: 1px solid rgba(51, 65, 85, 0.8); width: 33%;">
+                <p style="font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; margin: 0;">Kehadiran</p>
+                <p style="font-weight: 900; color: #34d399; font-size: 16px; margin: 5px 0 0 0;">${asn.hadir || 0} Hari</p>
+              </td>
+              <td style="padding: 15px; border-right: 1px solid rgba(51, 65, 85, 0.8); width: 33%;">
+                <p style="font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; margin: 0;">Terlambat</p>
+                <p style="font-weight: 900; color: #fbbf24; font-size: 16px; margin: 5px 0 0 0;">${asn.telat || 0} Mnt</p>
+              </td>
+              <td style="padding: 15px; width: 33%;">
+                <p style="font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; margin: 0;">Tanpa Ket.</p>
+                <p style="font-weight: 900; color: #34d399; font-size: 16px; margin: 5px 0 0 0;">${asn.tk || 0} Hari</p>
+              </td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; margin-top: 25px; border-top: 1px solid #1e293b; padding-top: 15px;">
+            <tr>
+              <td style="vertical-align: bottom; width: 50%;">
+                <p style="color: #fbbf24; font-weight: 700; font-size: 12px; margin: 0;">Cabdin Wilayah IV Wajo-Sidrap</p>
+                <p style="color: #64748b; font-size: 10px; margin: 2px 0 0 0;">Sistem Presensi &amp; Indisipliner Terpadu</p>
+              </td>
+              <td style="text-align: right; vertical-align: bottom; width: 50%;">
+                <p style="color: #cbd5e1; font-size: 12px; font-weight: 600; margin: 0 0 2px 0;">${ttdTanggal}</p>
+                <p style="color: #ffffff; font-size: 12px; font-weight: 700; margin: 0 0 10px 0;">Kepala Cabang Dinas Pendidikan Wil. IV</p>
+                <div style="display: inline-block; background: #ffffff; border-radius: 12px; padding: 8px; border: 1px solid #cbd5e1; text-align: left; margin-bottom: 10px;">
+                  <table style="border-collapse: collapse;">
+                    <tr>
+                      <td style="padding-right: 8px;"><img src="${logoSulsel}" crossorigin="anonymous" style="height: 32px; display: block;" /></td>
+                      <td>
+                        <p style="font-size: 9px; color: #1e3a8a; font-weight: 900; margin: 0; line-height: 1.2;">Pemerintah Provinsi</p>
+                        <p style="font-size: 10px; color: #0f172a; font-weight: 900; margin: 0; line-height: 1.2;">Sulawesi Selatan</p>
+                        <p style="font-size: 7px; color: #64748b; margin: 2px 0 0 0;">Dokumen ini ditandatangani secara digital</p>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+                <p style="color: #fde047; font-size: 12px; font-weight: 900; margin: 0;">DR. H. SETTARAMING, S.Pd., M.Si</p>
+                <p style="color: #cbd5e1; font-size: 11px; font-family: monospace; margin: 2px 0 0 0;">NIP. 197204031998011001</p>
+              </td>
+            </tr>
+          </table>
+        </div>`;
+
+      document.getElementById('modalSertifikat').classList.remove('hidden');
+    }
+
+    function cetakSertifikatASN() {
+      const printContent = document.getElementById('kartuSertifikatASN').outerHTML;
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      document.body.appendChild(iframe);
+      iframe.contentWindow.document.open();
+      iframe.contentWindow.document.write(`<!DOCTYPE html><html><head><title>Sertifikat Presensi - ${window._namaSertifikatAktif || 'ASN'}</title><style>@page{size:A4 landscape;margin:1cm;}*{box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}html,body{width:100%;height:100%;margin:0;padding:0;background-color:#0f172a!important;display:flex;justify-content:center;align-items:center;}#kartuSertifikatASN{width:100%!important;max-width:960px!important;margin:auto!important;transform:scale(0.95);transform-origin:center center;}</style></head><body>${printContent}</body></html>`);
+      iframe.contentWindow.document.close();
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(() => document.body.removeChild(iframe), 1000);
+      }, 500);
+    }
+
     // Muat data awal saat halaman dibuka
     loadDashboardPublik();
   </script>
