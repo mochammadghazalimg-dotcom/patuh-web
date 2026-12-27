@@ -179,36 +179,213 @@
       </div>
     </section>
 
-    <!-- VIEW: ADMIN CABDIS -->
+    <!-- VIEW: ADMIN CABDIS (SESUAI PDF) -->
     <section id="viewAdmin" class="hidden space-y-5">
-      <div class="glass rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Panel Superadmin Cabdis</p>
-          <h2 class="text-xl font-bold text-white">Manajemen & Sinkronisasi Data</h2>
-          <p class="text-xs text-slate-400 mt-1">Tarik data terbaru dari Google Apps Script ke Supabase menggunakan password rahasia (SYNC_TOKEN).</p>
+          <p class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Superadmin Cabdis Wil IV</p>
+          <h2 class="text-2xl font-extrabold text-white">Kelola Rekap Semua Sekolah</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Sinkronisasi data, kelola PIN sekolah, saring, dan download rekap</p>
         </div>
-        <button onclick="openSyncModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg">
-          ↻ Sinkronkan Data
+        <button onclick="showView('public')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition shadow">
+          &larr; Kembali ke Beranda
         </button>
+      </div>
+
+      <!-- 3 KARTU AKSI UTAMA -->
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="glass rounded-2xl p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-white">Sinkronisasi Data</p>
+            <p class="text-xs text-slate-400 mt-0.5">Tarik rekap terbaru dari GAS</p>
+          </div>
+          <button onclick="openSyncModal()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition shrink-0">
+            ↻ Sinkronkan
+          </button>
+        </div>
+
+        <div class="glass rounded-2xl p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-white">Download Rekap</p>
+            <p class="text-xs text-slate-400 mt-0.5">Rekap semua sekolah (CSV/Excel)</p>
+          </div>
+          <button onclick="downloadRekapAdminCSV()" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition shrink-0">
+            Download
+          </button>
+        </div>
+
+        <div class="glass rounded-2xl p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-white">Kelola PIN Sekolah</p>
+            <p id="lblJmlSekolahPin" class="text-xs text-slate-400 mt-0.5">0 sekolah terdaftar</p>
+          </div>
+          <button onclick="openKelolaPinView()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition shrink-0">
+            Atur PIN
+          </button>
+        </div>
       </div>
 
       <div id="adminStatusBox" class="hidden glass rounded-xl p-4 text-xs"></div>
 
+      <!-- FILTER & PENCARIAN -->
+      <div class="glass rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Kabupaten</label>
+          <select id="fltAdminKab" onchange="renderAdminRekapTable()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white outline-none focus:border-cyan-400">
+            <option value="">Semua Kabupaten</option>
+            <option value="wajo">Wajo</option>
+            <option value="soppeng">Soppeng</option>
+            <option value="sidrap">Sidrap</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Sekolah</label>
+          <select id="fltAdminSekolah" onchange="renderAdminRekapTable()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white outline-none focus:border-cyan-400">
+            <option value="">Semua sekolah</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-slate-400 mb-1">Cari</label>
+          <input id="inpAdminCari" oninput="renderAdminRekapTable()" type="text" placeholder="Ketik nama sekolah..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white outline-none focus:border-cyan-400" />
+        </div>
+      </div>
+
+      <!-- 7 KARTU RINGKASAN CEPAT -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Sekolah</p>
+          <p id="admStatSekolah" class="text-2xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400">ASN</p>
+          <p id="admStatAsn" class="text-2xl font-bold text-white mt-1">0</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Hadir</p>
+          <p id="admStatHadir" class="text-2xl font-bold text-emerald-300 mt-1">0</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400">Tanpa Keterangan</p>
+          <p id="admStatTk" class="text-2xl font-bold text-rose-300 mt-1">0</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Cuti</p>
+          <p id="admStatCuti" class="text-2xl font-bold text-sky-300 mt-1">0</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Sakit</p>
+          <p id="admStatSakit" class="text-2xl font-bold text-purple-300 mt-1">0</p>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <p class="text-xs text-slate-400 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-yellow-300"></span> Izin</p>
+          <p id="admStatIzin" class="text-2xl font-bold text-yellow-300 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- TABEL REKAP SEMUA SEKOLAH (BERURUT A-Z) -->
       <div class="glass rounded-2xl p-5 overflow-x-auto">
-        <h3 class="font-semibold text-sm mb-3">Daftar Sekolah Terdaftar</h3>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-white">Rekap semua sekolah (Urut A&ndash;Z)</h3>
+        </div>
         <table class="w-full text-left text-xs border-collapse">
           <thead>
-            <tr class="border-b border-slate-700 text-slate-400">
-              <th class="py-2 pr-3">NPSN</th>
-              <th class="py-2 pr-3">Nama Sekolah</th>
-              <th class="py-2 pr-3">Kepala Sekolah</th>
-              <th class="py-2 px-2">PIN</th>
+            <tr class="border-b border-slate-700 text-slate-300">
+              <th class="py-2.5 pr-2 text-center w-8">No</th>
+              <th class="py-2.5 pr-3">Sekolah</th>
+              <th class="py-2.5 px-2 text-center">ASN</th>
+              <th class="py-2.5 px-2 text-center">Hadir</th>
+              <th class="py-2.5 px-2 text-center">Telat (m)</th>
+              <th class="py-2.5 px-2 text-center">CP (m)</th>
+              <th class="py-2.5 px-2 text-center">Cuti</th>
+              <th class="py-2.5 px-2 text-center">Sakit</th>
+              <th class="py-2.5 px-2 text-center">Izin</th>
+              <th class="py-2.5 px-2 text-center">Tanpa Ket.</th>
+              <th class="py-2.5 pl-2 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAdminRekap" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW: KELOLA SEKOLAH & PIN (HALAMAN TERSENDIRI) -->
+    <section id="viewKelolaPin" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Superadmin Cabdis Wil IV</p>
+          <h2 class="text-2xl font-extrabold text-white">Kelola Sekolah &amp; PIN</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Tambah sekolah baru, reset PIN secara manual, atau hapus sekolah</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openTambahSekolahModal()" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs transition shadow">
+            + Tambah Sekolah
+          </button>
+          <button onclick="showView('admin')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition shadow">
+            &larr; Kembali ke Panel Admin
+          </button>
+        </div>
+      </div>
+
+      <div id="pinStatusBox" class="hidden glass rounded-xl p-4 text-xs"></div>
+
+      <!-- PENCARIAN SEKOLAH / NPSN -->
+      <div class="glass rounded-2xl p-4 text-xs">
+        <label class="block text-slate-400 mb-1">Cari Sekolah / NPSN</label>
+        <input id="inpPinCari" oninput="renderTabelKelolaPin()" type="text" placeholder="Ketik NPSN atau nama sekolah..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white outline-none focus:border-amber-400" />
+      </div>
+
+      <!-- TABEL DAFTAR SEKOLAH & PIN (BERURUT A-Z) -->
+      <div class="glass rounded-2xl p-5 overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-700 text-slate-300">
+              <th class="py-2.5 pr-2 text-center w-8">No</th>
+              <th class="py-2.5 pr-3">NPSN</th>
+              <th class="py-2.5 pr-3">Nama Sekolah</th>
+              <th class="py-2.5 pr-3">Kepala Sekolah</th>
+              <th class="py-2.5 px-2 text-center">PIN</th>
+              <th class="py-2.5 pl-2 text-center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tbodyAdminSekolah" class="divide-y divide-slate-800"></tbody>
         </table>
       </div>
     </section>
+
+    <!-- MODAL TAMBAH SEKOLAH -->
+    <div id="modalTambahSekolah" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+      <div class="glass rounded-2xl w-full max-w-md p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-lg text-emerald-300">Tambah Sekolah Baru</h3>
+          <button onclick="closeTambahSekolahModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-300 mb-1">NPSN <span class="text-rose-400">*</span></label>
+            <input id="inpAddNpsn" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400" placeholder="Contoh: 40303152" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Nama Sekolah <span class="text-rose-400">*</span></label>
+            <input id="inpAddNama" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400" placeholder="Contoh: SMAN 1 WAJO" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Kepala Sekolah (Opsional)</label>
+            <input id="inpAddKepsek" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400" placeholder="Nama Kepala Sekolah" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">PIN Login <span class="text-rose-400">*</span></label>
+            <input id="inpAddPin" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-400" placeholder="Contoh: 123456" />
+          </div>
+        </div>
+        <p id="lblAddSekolahError" class="hidden text-xs text-rose-400"></p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeTambahSekolahModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Batal</button>
+          <button onclick="simpanSekolahBaru()" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold">Simpan</button>
+        </div>
+      </div>
+    </div>
 
   </main>
 
@@ -329,7 +506,7 @@
 
     // --- NAVIGASI VIEW ---
     function showView(view) {
-      ['viewPublic', 'viewTop5Teladan', 'viewSekolah', 'viewAdmin'].forEach(id => {
+      ['viewPublic', 'viewTop5Teladan', 'viewSekolah', 'viewAdmin', 'viewKelolaPin'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -337,6 +514,7 @@
       if (view === 'top5') document.getElementById('viewTop5Teladan').classList.remove('hidden');
       if (view === 'sekolah') document.getElementById('viewSekolah').classList.remove('hidden');
       if (view === 'admin') document.getElementById('viewAdmin').classList.remove('hidden');
+      if (view === 'kelolaPin') document.getElementById('viewKelolaPin').classList.remove('hidden');
     }
 
     function openLoginModal() { document.getElementById('modalLogin').classList.remove('hidden'); }
@@ -479,16 +657,250 @@
         </tr>`).join('') || '<tr><td colspan="8" class="py-4 text-center text-slate-400">Belum ada data rekap.</td></tr>';
     }
 
+    window._adminSekolahRows = [];
+    window._adminRekapPerSekolah = [];
+
+    function openKelolaPinView() {
+      document.getElementById('pinStatusBox').classList.add('hidden');
+      renderTabelKelolaPin();
+      showView('kelolaPin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openTambahSekolahModal() {
+      document.getElementById('lblAddSekolahError').classList.add('hidden');
+      document.getElementById('inpAddNpsn').value = '';
+      document.getElementById('inpAddNama').value = '';
+      document.getElementById('inpAddKepsek').value = '';
+      document.getElementById('inpAddPin').value = '';
+      document.getElementById('modalTambahSekolah').classList.remove('hidden');
+    }
+
+    function closeTambahSekolahModal() {
+      document.getElementById('modalTambahSekolah').classList.add('hidden');
+    }
+
     async function loadAdminSekolah() {
-      const { data } = await sb.from('sekolah').select('*').order('nama_sekolah');
-      const tbody = document.getElementById('tbodyAdminSekolah');
-      tbody.innerHTML = (data || []).map(s => `
-        <tr>
-          <td class="py-2 pr-3 font-mono text-slate-300">${s.npsn}</td>
-          <td class="py-2 pr-3 text-white font-medium">${s.nama_sekolah}</td>
-          <td class="py-2 pr-3 text-slate-300">${s.kepsek || '-'}</td>
-          <td class="py-2 px-2 font-mono text-amber-300">${s.pin}</td>
-        </tr>`).join('') || '<tr><td colspan="4" class="py-4 text-center text-slate-400">Belum ada data sekolah. Klik Sinkronkan Data.</td></tr>';
+      const [{ data: sekData }, { data: rekapData }] = await Promise.all([
+        sb.from('sekolah').select('*').order('nama_sekolah', { ascending: true }),
+        sb.from('rekap_absen').select('sekolah, hadir, terlambat_min, cepat_pulang_min, cuti, sakit, izin, tanpa_ket')
+      ]);
+
+      window._adminSekolahRows = (sekData || []).sort((a, b) =>
+        String(a.nama_sekolah || '').localeCompare(String(b.nama_sekolah || ''), 'id')
+      );
+      document.getElementById('lblJmlSekolahPin').textContent = `${window._adminSekolahRows.length} sekolah terdaftar`;
+
+      // Kelompokkan rekap per sekolah & urutkan A-Z
+      const map = {};
+      (rekapData || []).forEach(r => {
+        const nama = String(r.sekolah || '').trim();
+        if (!nama) return;
+        if (!map[nama]) {
+          map[nama] = { sekolah: nama, asn: 0, hadir: 0, telat: 0, cp: 0, cuti: 0, sakit: 0, izin: 0, tk: 0 };
+        }
+        map[nama].asn += 1;
+        map[nama].hadir += Number(r.hadir) || 0;
+        map[nama].telat += Number(r.terlambat_min) || 0;
+        map[nama].cp += Number(r.cepat_pulang_min) || 0;
+        map[nama].cuti += Number(r.cuti) || 0;
+        map[nama].sakit += Number(r.sakit) || 0;
+        map[nama].izin += Number(r.izin) || 0;
+        map[nama].tk += Number(r.tanpa_ket) || 0;
+      });
+      window._adminRekapPerSekolah = Object.values(map).sort((a, b) =>
+        a.sekolah.localeCompare(b.sekolah, 'id')
+      );
+
+      // Isi dropdown filter sekolah (A-Z)
+      const sel = document.getElementById('fltAdminSekolah');
+      sel.innerHTML = '<option value="">Semua sekolah</option>' +
+        window._adminRekapPerSekolah.map(s => `<option value="${s.sekolah}">${s.sekolah}</option>`).join('');
+
+      renderAdminRekapTable();
+      renderTabelKelolaPin();
+    }
+
+    function renderAdminRekapTable() {
+      const kab = (document.getElementById('fltAdminKab').value || '').toLowerCase();
+      const sek = document.getElementById('fltAdminSekolah').value || '';
+      const q = (document.getElementById('inpAdminCari').value || '').toLowerCase();
+
+      const filtered = (window._adminRekapPerSekolah || []).filter(s => {
+        const low = s.sekolah.toLowerCase();
+        if (kab && !low.includes(kab)) return false;
+        if (sek && s.sekolah !== sek) return false;
+        if (q && !low.includes(q)) return false;
+        return true;
+      });
+
+      const sum = k => filtered.reduce((a, b) => a + (Number(b[k]) || 0), 0);
+      document.getElementById('admStatSekolah').textContent = filtered.length.toLocaleString('id-ID');
+      document.getElementById('admStatAsn').textContent = sum('asn').toLocaleString('id-ID');
+      document.getElementById('admStatHadir').textContent = sum('hadir').toLocaleString('id-ID');
+      document.getElementById('admStatTk').textContent = sum('tk').toLocaleString('id-ID');
+      document.getElementById('admStatCuti').textContent = sum('cuti').toLocaleString('id-ID');
+      document.getElementById('admStatSakit').textContent = sum('sakit').toLocaleString('id-ID');
+      document.getElementById('admStatIzin').textContent = sum('izin').toLocaleString('id-ID');
+
+      document.getElementById('tbodyAdminRekap').innerHTML = filtered.map((s, i) => {
+        const enc = encodeURIComponent(s.sekolah);
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2.5 pr-2 text-center text-slate-400">${i + 1}</td>
+            <td class="py-2.5 pr-3 text-white font-semibold">${s.sekolah}</td>
+            <td class="py-2.5 px-2 text-center">${s.asn}</td>
+            <td class="py-2.5 px-2 text-center text-emerald-300 font-semibold">${s.hadir}</td>
+            <td class="py-2.5 px-2 text-center text-amber-300">${s.telat}</td>
+            <td class="py-2.5 px-2 text-center text-orange-300">${s.cp}</td>
+            <td class="py-2.5 px-2 text-center text-sky-300">${s.cuti}</td>
+            <td class="py-2.5 px-2 text-center text-purple-300">${s.sakit}</td>
+            <td class="py-2.5 px-2 text-center text-yellow-300">${s.izin}</td>
+            <td class="py-2.5 px-2 text-center ${s.tk > 0 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${s.tk}</td>
+            <td class="py-2.5 pl-2 text-center whitespace-nowrap">
+              <button onclick="adminLihatSekolah('${enc}')" class="text-cyan-400 hover:underline font-semibold">Lihat</button>
+              <span class="text-slate-600 mx-1">&bull;</span>
+              <button onclick="downloadSekolahCSV('${enc}')" class="text-emerald-400 hover:underline font-semibold">Download</button>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="11" class="py-6 text-center text-slate-400">Tidak ada data yang cocok.</td></tr>';
+    }
+
+    function renderTabelKelolaPin() {
+      const q = (document.getElementById('inpPinCari')?.value || '').toLowerCase();
+      const rows = (window._adminSekolahRows || []).filter(s => {
+        if (!q) return true;
+        return String(s.npsn || '').toLowerCase().includes(q) || String(s.nama_sekolah || '').toLowerCase().includes(q);
+      });
+
+      document.getElementById('tbodyAdminSekolah').innerHTML = rows.map((s, i) => {
+        const encNpsn = encodeURIComponent(s.npsn);
+        const encNama = encodeURIComponent(s.nama_sekolah);
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2.5 pr-2 text-center text-slate-400">${i + 1}</td>
+            <td class="py-2.5 pr-3 font-mono text-slate-300">${s.npsn}</td>
+            <td class="py-2.5 pr-3 text-white font-semibold">${s.nama_sekolah}</td>
+            <td class="py-2.5 pr-3 text-slate-300">${s.kepsek || '-'}</td>
+            <td class="py-2.5 px-2 text-center font-mono text-amber-300">${s.pin || '-'}</td>
+            <td class="py-2.5 pl-2 text-center whitespace-nowrap">
+              <button onclick="resetPinSekolah('${encNpsn}','${encNama}')" class="text-amber-300 hover:underline font-semibold">Reset PIN</button>
+              <span class="text-slate-600 mx-1">&bull;</span>
+              <button onclick="hapusSekolah('${encNpsn}','${encNama}')" class="text-rose-400 hover:underline font-semibold">Hapus</button>
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data sekolah. Klik + Tambah Sekolah atau Sinkronkan.</td></tr>';
+    }
+
+    async function simpanSekolahBaru() {
+      const npsn = document.getElementById('inpAddNpsn').value.trim();
+      const nama = document.getElementById('inpAddNama').value.trim();
+      const kepsek = document.getElementById('inpAddKepsek').value.trim();
+      const pin = document.getElementById('inpAddPin').value.trim();
+      const errEl = document.getElementById('lblAddSekolahError');
+
+      if (!npsn || !nama || !pin) {
+        errEl.textContent = 'NPSN, Nama Sekolah, dan PIN wajib diisi!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const { error } = await sb.from('sekolah').upsert({
+        id: npsn,
+        npsn,
+        nama_sekolah: nama,
+        kepsek,
+        pin
+      }, { onConflict: 'npsn' });
+
+      if (error) {
+        errEl.textContent = 'Gagal menyimpan: ' + error.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      closeTambahSekolahModal();
+      const box = document.getElementById('pinStatusBox');
+      box.className = 'glass rounded-xl p-4 text-xs text-emerald-300 border border-emerald-500/40';
+      box.textContent = `Sekolah "${nama}" (NPSN: ${npsn}) berhasil ditambahkan.`;
+      box.classList.remove('hidden');
+      loadAdminSekolah();
+    }
+
+    async function resetPinSekolah(npsnEnc, namaEnc) {
+      const npsn = decodeURIComponent(npsnEnc);
+      const nama = decodeURIComponent(namaEnc);
+      const pinBaru = prompt(`Masukkan PIN baru untuk ${nama} (NPSN: ${npsn}):`);
+      if (pinBaru === null) return;
+      const bersih = pinBaru.trim();
+      if (!bersih) {
+        alert('PIN tidak boleh kosong!');
+        return;
+      }
+
+      const { error } = await sb.from('sekolah').update({ pin: bersih }).eq('npsn', npsn);
+      const box = document.getElementById('pinStatusBox');
+      if (error) {
+        box.className = 'glass rounded-xl p-4 text-xs text-rose-300 border border-rose-500/40';
+        box.textContent = `Gagal mereset PIN: ${error.message}`;
+      } else {
+        box.className = 'glass rounded-xl p-4 text-xs text-emerald-300 border border-emerald-500/40';
+        box.textContent = `PIN untuk "${nama}" berhasil diubah menjadi: ${bersih}`;
+        await loadAdminSekolah();
+      }
+      box.classList.remove('hidden');
+    }
+
+    async function hapusSekolah(npsnEnc, namaEnc) {
+      const npsn = decodeURIComponent(npsnEnc);
+      const nama = decodeURIComponent(namaEnc);
+      if (!confirm(`Yakin ingin menghapus "${nama}" (NPSN: ${npsn}) dari daftar sekolah?\n\nCatatan: data rekap absen di tabel rekap_absen tetap dibiarkan aman.`)) return;
+
+      const { error } = await sb.from('sekolah').delete().eq('npsn', npsn);
+      const box = document.getElementById('pinStatusBox');
+      if (error) {
+        box.className = 'glass rounded-xl p-4 text-xs text-rose-300 border border-rose-500/40';
+        box.textContent = `Gagal menghapus sekolah: ${error.message}`;
+      } else {
+        box.className = 'glass rounded-xl p-4 text-xs text-emerald-300 border border-emerald-500/40';
+        box.textContent = `Sekolah "${nama}" berhasil dihapus dari daftar login (data rekap absen tetap aman).`;
+        await loadAdminSekolah();
+      }
+      box.classList.remove('hidden');
+    }
+
+    function adminLihatSekolah(namaEnc) {
+      const nama = decodeURIComponent(namaEnc);
+      const info = (window._adminSekolahRows || []).find(x => x.nama_sekolah === nama);
+      document.getElementById('lblNamaSekolah').textContent = nama;
+      document.getElementById('lblNpsnSekolah').textContent = info ? `NPSN: ${info.npsn}` : 'NPSN: -';
+      showView('sekolah');
+      loadRekapSekolah(nama);
+    }
+
+    function downloadRekapAdminCSV() {
+      const rows = window._adminRekapPerSekolah || [];
+      if (!rows.length) return;
+      const csv = ['No,Sekolah,ASN,Hadir,Terlambat (Menit),Cepat Pulang (Menit),Cuti,Sakit,Izin,Tanpa Keterangan']
+        .concat(rows.map((s, i) => `${i + 1},"${s.sekolah}",${s.asn},${s.hadir},${s.telat},${s.cp},${s.cuti},${s.sakit},${s.izin},${s.tk}`))
+        .join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'rekap_semua_sekolah_patuh.csv';
+      a.click();
+    }
+
+    async function downloadSekolahCSV(namaEnc) {
+      const nama = decodeURIComponent(namaEnc);
+      const { data } = await sb.from('rekap_absen').select('*').eq('sekolah', nama).order('nama_pegawai');
+      if (!data || !data.length) return;
+      const csv = ['NIP,Nama,HK,Hadir,Terlambat (m),Cepat Pulang (m),Izin,Cuti,Sakit,DL,TK']
+        .concat(data.map(r => `"${r.nip}","${r.nama_pegawai}",${r.hari_kerja},${r.hadir},${r.terlambat_min},${r.cepat_pulang_min},${r.izin},${r.cuti},${r.sakit},${r.dinas_luar},${r.tanpa_ket}`))
+        .join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `rekap_${nama.replace(/\s+/g, '_')}.csv`;
+      a.click();
     }
 
     // --- PROSES SINKRONISASI DARI GAS KE SUPABASE ---
