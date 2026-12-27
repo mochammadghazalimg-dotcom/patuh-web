@@ -21,6 +21,7 @@
       border: 1px solid rgba(148, 163, 184, 0.16);
     }
   </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body class="font-sans antialiased">
 
@@ -947,39 +948,103 @@
       const errEl = document.getElementById('lblDownloadError');
       errEl.classList.add('hidden');
 
-      if (jenis === 'bulanan') {
-        downloadRekapAdminCSV();
-        document.getElementById('modalDownload').classList.add('hidden');
-        return;
+      const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const today = new Date();
+      const dateStr = today.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+      let data = [];
+      let namaFile = '';
+      let isHarian = (jenis === 'harian');
+
+      if (isHarian) {
+        const tgl = document.getElementById('inpDownloadTanggal').value;
+        if (!tgl) {
+          errEl.textContent = 'Pilih tanggal terlebih dahulu!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const res = await sb
+          .from('log_harian')
+          .select('*')
+          .eq('tanggal', tgl)
+          .order('sekolah')
+          .order('nama_pegawai');
+
+        if (res.error || !res.data || !res.data.length) {
+          errEl.textContent = `Tidak ada data log harian untuk tanggal ${tgl}. Pastikan sudah sinkronisasi.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        data = res.data;
+        const [yy, mm, dd] = tgl.split('-');
+        namaFile = `Rekap_Semua_Sekolah_Harian_${parseInt(dd)}_${namaBulan[parseInt(mm) - 1]}_${yy}.xlsx`;
+      } else {
+        const res = await sb
+          .from('rekap_absen')
+          .select('*')
+          .order('sekolah')
+          .order('nama_pegawai');
+
+        if (res.error || !res.data || !res.data.length) {
+          errEl.textContent = 'Tidak ada data rekap bulanan. Pastikan sudah sinkronisasi.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        data = res.data;
+        namaFile = `Rekap_Semua_Sekolah_Bulanan_${namaBulan[today.getMonth()]}_${today.getFullYear()}.xlsx`;
       }
 
-      const tgl = document.getElementById('inpDownloadTanggal').value;
-      if (!tgl) {
-        errEl.textContent = 'Pilih tanggal terlebih dahulu!';
-        errEl.classList.remove('hidden');
-        return;
-      }
+      // Format kolom rapi persis aplikasi skrip (TANPA Jam Masuk & Jam Pulang)
+      const dataExport = data.map((a, i) => {
+        const hadir = Number(a.hadir) || 0;
+        const izin = Number(a.izin) || 0;
+        const cuti = Number(a.cuti) || 0;
+        const sakit = Number(a.sakit) || 0;
+        const dl = Number(a.dinas_luar) || 0;
+        const hariKerja = isHarian ? 1 : (Number(a.hari_kerja) || 0);
+        const tk = isHarian
+          ? ((hadir + izin + cuti + sakit + dl === 0) ? 1 : 0)
+          : (Number(a.tanpa_ket) || 0);
 
-      const { data, error } = await sb
-        .from('log_harian')
-        .select('*')
-        .eq('tanggal', tgl)
-        .order('sekolah')
-        .order('nama_pegawai');
+        return {
+          'No': i + 1,
+          'Nama Pegawai': a.nama_pegawai || '',
+          'NIP': "'" + String(a.nip || '').replace(/['\s]/g, ''),
+          'Sekolah': a.sekolah || '',
+          'Hari Kerja': hariKerja,
+          'Hadir': hadir,
+          'Keterlambatan (Mnt)': Number(a.terlambat_min) || 0,
+          'Cepat Pulang (Mnt)': Number(a.cepat_pulang_min) || 0,
+          'Izin': izin,
+          'Cuti': cuti,
+          'Sakit': sakit,
+          'Dinas Luar': dl,
+          'Tanpa Keterangan': tk
+        };
+      });
 
-      if (error || !data || !data.length) {
-        errEl.textContent = `Tidak ada data log harian untuk tanggal ${tgl}. Pastikan sudah sinkronisasi.`;
-        errEl.classList.remove('hidden');
-        return;
-      }
+      // Blok tanda tangan Kepala Sekolah persis aplikasi skrip
+      dataExport.push({});
+      dataExport.push({ 'Tanpa Keterangan': `.................., ${dateStr}` });
+      dataExport.push({ 'Tanpa Keterangan': 'Mengetahui,' });
+      dataExport.push({ 'Tanpa Keterangan': 'Kepala Sekolah' });
+      dataExport.push({});
+      dataExport.push({});
+      dataExport.push({});
+      dataExport.push({ 'Tanpa Keterangan': 'NAMA' });
+      dataExport.push({ 'Tanpa Keterangan': 'NIP. ....................' });
 
-      const csv = ['Tanggal,NIP,Nama,Sekolah,Hadir,Terlambat (m),Cepat Pulang (m),Izin,Cuti,Sakit,DL,Jam Datang,Jam Pulang']
-        .concat(data.map(r => `"${r.tanggal}","${r.nip}","${r.nama_pegawai}","${r.sekolah}",${r.hadir},${r.terlambat_min},${r.cepat_pulang_min},${r.izin},${r.cuti},${r.sakit},${r.dinas_luar},"${r.jam_datang || ''}","${r.jam_pulang || ''}"`))
-        .join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `rekap_harian_${tgl}_patuh.csv`;
-      a.click();
+      const ws = XLSX.utils.json_to_sheet(dataExport);
+      ws['!cols'] = [
+        { wch: 5 }, { wch: 35 }, { wch: 25 }, { wch: 30 },
+        { wch: 12 }, { wch: 10 }, { wch: 18 }, { wch: 18 },
+        { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 25 }
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Rekap Absensi");
+      XLSX.writeFile(wb, namaFile);
+
       document.getElementById('modalDownload').classList.add('hidden');
     }
     // --- PROSES SINKRONISASI DARI GAS KE SUPABASE ---
