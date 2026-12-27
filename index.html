@@ -262,6 +262,34 @@
     </div>
   </div>
 
+  <!-- VIEW: TOP 5 ASN TELADAN (SESUAI PDF) -->
+  <section id="viewTop5Teladan" class="hidden space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-extrabold text-white">ASN Teladan Bulan Ini</h2>
+        <p class="text-xs text-amber-300 mt-1">Klik kartu ASN untuk download kartu teladan</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="lblPeriodeTeladan" class="px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs shadow">-</span>
+        <button onclick="showView('public')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition shadow">
+          &larr; Kembali ke Beranda
+        </button>
+      </div>
+    </div>
+
+    <!-- Grid 5 Kartu Sejajar -->
+    <div id="gridTop5Teladan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+
+    <!-- Kotak Kriteria ASN Teladan -->
+    <div class="glass rounded-2xl p-5 border border-slate-700/60">
+      <h3 class="font-bold text-base text-white mb-2">Kriteria ASN Teladan</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Hadir penuh selama periode, tanpa alpa/tanpa keterangan, tidak terlambat, dan tidak cepat pulang.<br />
+        Peringkat dihitung dari rekap mingguan atau bulanan agar adil.
+      </p>
+    </div>
+  </section>
+
   <!-- MODAL TOP 5 & DAFTAR ASN TELADAN -->
   <div id="modalTeladan" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="glass rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col p-5 space-y-3">
@@ -270,6 +298,21 @@
         <button onclick="document.getElementById('modalTeladan').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
       <div id="isiModalTeladan" class="overflow-y-auto space-y-2 text-xs pr-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL SERTIFIKAT / PIAGAM ASN TELADAN -->
+  <div id="modalSertifikat" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-4xl space-y-4">
+      <div id="isiSertifikat"></div>
+      <div class="flex justify-center gap-3">
+        <button onclick="cetakSertifikatASN()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg">
+          &#128424; Cetak / Simpan PDF
+        </button>
+        <button onclick="document.getElementById('modalSertifikat').classList.add('hidden')" class="px-6 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition">
+          Tutup
+        </button>
+      </div>
     </div>
   </div>
   
@@ -286,8 +329,12 @@
 
     // --- NAVIGASI VIEW ---
     function showView(view) {
-      ['viewPublic', 'viewSekolah', 'viewAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['viewPublic', 'viewTop5Teladan', 'viewSekolah', 'viewAdmin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
       if (view === 'public') document.getElementById('viewPublic').classList.remove('hidden');
+      if (view === 'top5') document.getElementById('viewTop5Teladan').classList.remove('hidden');
       if (view === 'sekolah') document.getElementById('viewSekolah').classList.remove('hidden');
       if (view === 'admin') document.getElementById('viewAdmin').classList.remove('hidden');
     }
@@ -597,25 +644,7 @@
         btn.textContent = 'Mulai Sinkron';
       }
     }
-    function openTeladanModal(mode) {
-      const d = window._pubData || {};
-      const list = mode === 'top5' ? (d.topAsn || []) : (d.daftarTeladan || d.topAsn || []);
-      document.getElementById('judulModalTeladan').textContent = mode === 'top5' ? 'Top 5 ASN Teladan' : 'Daftar ASN Memenuhi Kriteria';
-      document.getElementById('isiModalTeladan').innerHTML = list.map((p, i) => `
-        <div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-xl px-3 py-2">
-          <div>
-            <span class="font-bold text-amber-300 mr-2">#${i + 1}</span>
-            <span class="font-semibold text-white">${p.nama}</span>
-            <p class="text-[11px] text-slate-400">${p.sekolah}</p>
-          </div>
-          <div class="text-right text-[11px] text-slate-300 shrink-0">
-            <span class="text-emerald-300 font-bold">${p.hadir} H</span> •
-            TK: ${p.tk || 0} • C/S/I: ${p.csi || 0} •
-            Telat: ${p.telat || 0}m • CP: ${p.cp || 0}m
-          </div>
-        </div>`).join('') || '<p class="text-slate-400">Belum ada data.</p>';
-      document.getElementById('modalTeladan').classList.remove('hidden');
-    }
+    
     // Muat data awal saat halaman dibuka
     loadDashboardPublik();
   </script>
